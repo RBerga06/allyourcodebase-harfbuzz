@@ -14,8 +14,8 @@
             .hash = "N-V-__8AAAJ_FwYXbjMIdM8T_4Z402GcERnA3uFfjFDuQP4c",
         },
         .freetype = .{
-            .url = "git+https://github.com/allyourcodebase/freetype#884fd2235e6ae1ec4306eda30b3259f20930ed2e",
-            .hash = "freetype-2.14.3-C3-WdXSKAAB-kHs4qgRoeoFnRkNQn6M_SSlUGZ6ywgBQ",
+            .url = "git+https://github.com/techatrix/allyourcodebase-freetype?ref=rewrite#f4c37a10194851b7f155d8ac758e0fc0d48ceac5",
+            .hash = "freetype-3.0.0+2.14.3-C3-WdRdUAABDP_xyHUiUOo297G4k0yVwdLSO9_N3hZs8",
             .lazy = true,
         },
     },
