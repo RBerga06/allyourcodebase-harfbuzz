@@ -41,7 +41,7 @@ pub fn build(b: *std.Build) !void {
         } else if (b.lazyDependency("freetype", .{
             .target = target,
             .optimize = optimize,
-            .@"enable-libpng" = true,
+            .png = true,
         })) |freetype_dep| {
             lib.root_module.linkLibrary(freetype_dep.artifact("freetype"));
         }
