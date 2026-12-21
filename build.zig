@@ -37,7 +37,10 @@ pub fn build(b: *std.Build) !void {
 
     if (freetype_enabled) {
         if (b.systemIntegrationOption("freetype", .{})) {
+            // note: the library goes under the name 'freetype2' in some
+            //   configurations, e.g. Homebrew-provided freetype on macOS
             lib.root_module.linkSystemLibrary("freetype", .{});
+            lib.root_module.linkSystemLibrary("freetype2", .{});
         } else if (b.lazyDependency("freetype", .{
             .target = target,
             .optimize = optimize,
