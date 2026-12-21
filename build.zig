@@ -3,7 +3,7 @@ const std = @import("std");
 pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
-    const linkage = b.option(std.lang.LinkMode, "linkage", "Linkage") orelse .static;
+    const linkage = b.option(std.lang.LinkMode, "linkage", "Link mode") orelse .static;
 
     const coretext = b.option(bool, "coretext", "Enable CoreText shaper and font backend on Apple platforms") orelse (target.result.os.tag == .macos);
     const freetype = b.option(bool, "freetype", "Build freetype") orelse true;
