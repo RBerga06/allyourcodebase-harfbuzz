@@ -65,7 +65,7 @@ pub fn build(b: *std.Build) !void {
 
     if (graphite) {
         lib.root_module.addCMacro("HAVE_GRAPHITE2", "1");
-        if (b.systemIntegrationOption("graphite", .{})) {
+        if (b.systemIntegrationOption("graphite", .{ .default = true })) {
             lib.root_module.linkSystemLibrary("graphite2", .{});
         }
     }
