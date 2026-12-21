@@ -3,15 +3,17 @@ const std = @import("std");
 pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
+    const linkage = b.option(std.lang.LinkMode, "linkage", "Linkage") orelse .static;
 
-    const coretext_enabled = b.option(bool, "enable-coretext", "Build coretext") orelse false;
-    const freetype_enabled = b.option(bool, "enable-freetype", "Build freetype") orelse true;
+    const coretext = b.option(bool, "coretext", "Enable CoreText shaper and font backend on Apple platforms") orelse (target.result.os.tag == .macos);
+    const freetype = b.option(bool, "freetype", "Build freetype") orelse true;
+    const graphite = b.option(bool, "graphite", "Enable Graphite2 complementary shaper") orelse false;
 
     const upstream = b.dependency("harfbuzz", .{});
 
     const lib = b.addLibrary(.{
         .name = "harfbuzz",
-        .linkage = .static,
+        .linkage = linkage,
         .root_module = b.createModule(.{
             .target = target,
             .optimize = optimize,
@@ -35,7 +37,7 @@ pub fn build(b: *std.Build) !void {
         });
     }
 
-    if (freetype_enabled) {
+    if (freetype) {
         if (b.systemIntegrationOption("freetype", .{})) {
             // note: the library goes under the name 'freetype2' in some
             //   configurations, e.g. Homebrew-provided freetype on macOS
@@ -44,14 +46,16 @@ pub fn build(b: *std.Build) !void {
         } else if (b.lazyDependency("freetype", .{
             .target = target,
             .optimize = optimize,
+            .linkage = .static,
             .png = true,
+            .harfbuzz = false,
         })) |freetype_dep| {
             lib.root_module.linkLibrary(freetype_dep.artifact("freetype"));
         }
-        try flags.appendSlice(b.allocator, &.{
-            "-DHAVE_FREETYPE=1",
+        lib.root_module.addCMacro("HAVE_FREETYPE", "1");
 
-            // Let's just assume a new freetype
+        // Let's just assume a new freetype
+        try flags.appendSlice(b.allocator, &.{
             "-DHAVE_FT_GET_VAR_BLEND_COORDINATES=1",
             "-DHAVE_FT_SET_VAR_BLEND_COORDINATES=1",
             "-DHAVE_FT_DONE_MM_VAR=1",
@@ -59,8 +63,15 @@ pub fn build(b: *std.Build) !void {
         });
     }
 
-    if (coretext_enabled) {
-        try flags.appendSlice(b.allocator, &.{"-DHAVE_CORETEXT=1"});
+    if (graphite) {
+        lib.root_module.addCMacro("HAVE_GRAPHITE2", "1");
+        if (b.systemIntegrationOption("graphite", .{})) {
+            lib.root_module.linkSystemLibrary("graphite2", .{});
+        }
+    }
+
+    if (coretext) {
+        lib.root_module.addCMacro("HAVE_CORETEXT", "1");
         lib.root_module.linkFramework("CoreText", .{});
     }
 
