@@ -7,7 +7,7 @@ pub fn build(b: *std.Build) !void {
 
     const coretext = b.option(bool, "coretext", "Enable CoreText shaper and font backend on Apple platforms") orelse (target.result.os.tag == .macos);
     const freetype = b.option(bool, "freetype", "Build freetype") orelse true;
-    const graphite = b.option(bool, "graphite", "Enable Graphite2 complementary shaper") orelse false;
+    const graphite = b.option(enum { false, static, dynamic }, "graphite", "Enable Graphite2 complementary shaper") orelse .false;
 
     const upstream = b.dependency("harfbuzz", .{});
 
@@ -63,10 +63,22 @@ pub fn build(b: *std.Build) !void {
         });
     }
 
-    if (graphite) {
+    if (graphite != .false) {
         lib.root_module.addCMacro("HAVE_GRAPHITE2", "1");
-        if (b.systemIntegrationOption("graphite", .{ .default = true })) {
-            lib.root_module.linkSystemLibrary("graphite2", .{});
+        const graphite_linkage = switch (graphite) {
+            .static => std.lang.LinkMode.static,
+            .dynamic => std.lang.LinkMode.dynamic,
+            .false => unreachable,
+        };
+        if (b.systemIntegrationOption("graphite2", .{})) {
+            lib.root_module.linkSystemLibrary("graphite2", .{ .preferred_link_mode = graphite_linkage });
+        } else {
+            const graphite_dep = try b.dependencyLazy("graphite", .{
+                .target = target,
+                .optimize = optimize,
+                .linkage = graphite_linkage,
+            });
+            lib.root_module.linkLibrary(graphite_dep.artifact("graphite2"));
         }
     }
 

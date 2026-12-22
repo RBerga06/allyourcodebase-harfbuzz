@@ -18,5 +18,9 @@
             .hash = "freetype-3.0.0+2.14.3-C3-WdRdUAABDP_xyHUiUOo297G4k0yVwdLSO9_N3hZs8",
             .lazy = true,
         },
+        .graphite = .{
+            .url = "git+https://codeberg.org/rberga06/graphite-for-zig.git#15c933e2af8a7c28acec8d8e2312f372712f6bea",
+            .hash = "graphite-0.0.1+1.3.15-yjjhJvwOAAB7EV9yaAKsNP2ZNxQ3cDriZEE7fO2IDQUB",
+        },
     },
 }
